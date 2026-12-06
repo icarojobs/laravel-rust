@@ -1,20 +1,20 @@
 services:
-  pgsql:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:${FORWARD_DB_PORT:-5432}:5432"
-    environment:
-      POSTGRES_DB: laravel
-      # Local development only: matches the password-less DATABASE_URL in .env.
-      POSTGRES_HOST_AUTH_METHOD: trust
-    volumes:
-      - pgsql-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "laravel"]
-      interval: 2s
-      timeout: 5s
-      retries: 15
+    pgsql:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: laravel
+            # Local development only: matches the password-less DATABASE_URL in .env.
+            POSTGRES_HOST_AUTH_METHOD: trust
+        volumes:
+            - pgsql-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'laravel']
+            interval: 2s
+            timeout: 5s
+            retries: 15
 
 volumes:
-  pgsql-data:
+    pgsql-data:
