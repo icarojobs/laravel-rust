@@ -299,7 +299,7 @@ Não são aliases:
 
 ```mermaid
 flowchart LR
-    U["laravel &lt;comando&gt;"] --> C{"Qual comando?"}
+    U["laravel #lt;comando#gt;"] --> C{"Qual comando?"}
     C -- "new, dev" --> CLI["Laravel CLI<br/>~/.laravel/bin/laravel"]
     C -- "migrate, serve, route:list, ..." --> APP["Sua aplicação Rust<br/>compilada e executada pelo CLI"]
 ```
@@ -386,10 +386,10 @@ Tipos usados por uma única página ficam no próprio arquivo da página.
 ```mermaid
 flowchart TD
     A["Nova página"] --> B{"Precisa de dados<br/>do servidor?"}
-    B -- não --> C["route.inertia(&quot;/sobre&quot;, &quot;About&quot;)<br/>em src/routes/web.rs"]
-    B -- sim --> D["Handler em src/http/handlers/recurso.rs<br/>inertia::render(&quot;Recurso/Show&quot;, props! { ... })"]
+    B -- não --> C["route.inertia(#quot;/sobre#quot;, #quot;About#quot;)<br/>em src/routes/web.rs"]
+    B -- sim --> D["Handler em src/http/handlers/recurso.rs<br/>inertia::render(#quot;Recurso/Show#quot;, props! { ... })"]
     D --> E["pub mod recurso; em handlers/mod.rs"]
-    E --> F["route.get(&quot;/recurso&quot;, recurso::show)"]
+    E --> F["route.get(#quot;/recurso#quot;, recurso::show)"]
     C --> G["resources/js/pages/About.tsx"]
     F --> H["resources/js/pages/Recurso/Show.tsx"]
 ```
