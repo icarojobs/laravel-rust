@@ -1,0 +1,85 @@
+## SOBRE
+O Laravel é construído sobre o Axum e o Tokio, o que lhe confere uma base sólida e totalmente assíncrona. 
+
+Por padrão, o frontend é baseado em "Inertia, React e Tailwind".
+
+---
+## INSTALAÇÃO EM AMBIENTE LINUX/MACOS
+
+01 - Instale o Laravel CLI:
+curl -fsSL https://laravel.com/install.sh | sh
+
+02 - Atualize as variáeis de ambiente com o script personalizado do Laravel:
+source ~/.config/laravel-cli/env.sh
+
+03 - Instalar o rustup script:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+Verifique:
+laravel --version
+rustc --version
+cargo -V
+
+04 - Criando uma nova aplicação
+laravel new laravel-rust (ou o nome que desejar)
+> escolha a linguagem Rust
+
+cd laravel-rust (ou o nome que você deu)
+
+O certo agora era executar "laravel migrate", mas tem grandes chances de dar erro, então, caso tenha docker instalado:
+1. Crie um arquivo "compose.yaml" na raiz do projeto com o conteúdo abaixo:
+
+services:
+  pgsql:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: laravel
+      # Local development only: matches the password-less DATABASE_URL in .env.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "laravel"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgsql-data:
+
+2. Suba o banco com "docker compose up -d --wait" (o "--wait" só volta quando o Postgres já aceita conexões).
+
+3. Agora sim:
+laravel migrate
+
+4. Execute
+laravel dev (para ativar o ambiente de desenvolvimento).
+
+**Para fins de conhecimento:**
+O comando "laravel dev" sobre 3 processos juntos (está no package.json -> scripts -> dev):
+1. server => O app Rust (cargo run). Recompila e reinicia quando você salva algo em src/, nas migrações, no Cargo.toml ou no .env;
+2. queue => O worker da fila (queue:work). Também reinicia quando o código muda;
+3. vite => O servidor frontend React. Atualiza o navegador na hora quando você muda algo em resources/
+
+5. Acesse "http://localhost:8000"
+
+---
+## Ordem para o dia a dia
+docker compose up -d --wait   # banco
+laravel migrate               # só quando houver migração nova
+laravel dev                   # app + fila + Vite
+
+**Adicionais:**
+Se for trabalhar 100% com React, é interessente instalar o react-devtools para o seu navegador: https://react.dev/link/react-devtools
+
+Outro detalhe é, caso veja apenas uma imagem estática e no console do browser estiver a mensagem "No available adapters", significa que o seu suporte a "WebGPU" está desligado. Caso queira ligar, acesse "chrome://flags" pelo seu browser, ative "Unsafe WebGPU Support", clique em "Relaunch", volte na aba do projeto e veja o resultado.
+Eu não recomendo ativar caso sua aplicação não utilize esse recurso.
+---
+
+## Sobre o Frontend
+Como o frontend é em "Inertia, React e Tailwind", toda página ou funcionalidade de frontend devem ser criadas em "resources/js/**/*.tsx", utilizando o padrão PascalCase (ou StudlyCase), que é o que o framework usa.
+Os diretórios/pastas sempre com letras minúsculas.
+
